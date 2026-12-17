@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>偽agar.io</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- 遊戲中的介面 -->
+  <div id="hud" class="hidden">
+    <div id="stats">
+      <div><span class="k">質量</span><b id="statMass">20</b></div>
+      <div><span class="k">吞噬</span><b id="statKills">0</b></div>
+      <div><span class="k">排名</span><b id="statRank">-</b></div>
+      <div><span class="k">在線</span><b id="statOnline">1</b></div>
+    </div>
+
+    <div id="lb">
+      <h3>排行榜</h3>
+      <ol id="lbList"></ol>
+    </div>
+
+    <div id="feed"></div>
+    <div id="chat">
+      <div id="chatTitle">聊天室　<span>Enter 送出　Esc 關閉</span></div>
+      <div id="chatlog"></div>
+      <input id="chatInput" maxlength="60" placeholder="輸入訊息，Enter 送出" autocomplete="off">
+    </div>
+
+    <canvas id="minimap" width="160" height="160"></canvas>
+    <button id="dashBtn" aria-label="衝刺（按住）">衝刺</button>
+    <button id="splitBtn" aria-label="分裂">分裂</button>
+    <button id="chatBtn" aria-label="聊天室">聊天</button>
+    <div id="banner"></div>
+    <div id="hint">滑鼠或 WASD 移動，空白鍵分裂，按住 Shift 或滑鼠左鍵衝刺，Enter 聊天室，1-4 快捷訊息，M 靜音</div>
+  </div>
+
+  <!-- 開始畫面 -->
+  <div id="menu" class="overlay">
+    <div class="card">
+      <h1>Stardust Arena</h1>
+      <p class="lead">吃顆粒會變大，比你小的對手可以直接吃掉。<br>黑洞別碰。</p>
+      <input id="nameInput" maxlength="14" placeholder="取個暱稱（可以不填）" autocomplete="off">
+      <button id="playBtn">開始</button>
+      <p id="menuMsg" class="online" style="color:#ff9ab8;min-height:0"></p>
+      <p class="online">現在有 <b id="menuOnline">0</b> 人在線</p>
+      <ul class="tips">
+        <li>金色的顆粒比較大顆</li>
+        <li>空白鍵分裂：每個夠大的細胞都會一分為二，過幾秒會自動合體</li>
+        <li>按住 Shift 或滑鼠左鍵衝刺，放開就停；衝刺時會持續掉質量</li>
+        <li>按 Enter 開啟聊天室</li>
+        <li>黑洞會吸人，撞到中心掉 35% 質量</li>
+        <li>超新星爆發後，附近會出現很多金色顆粒</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 死亡畫面 -->
+  <div id="dead" class="overlay hidden">
+    <div class="card">
+      <h2>遊戲結束</h2>
+      <p id="deadBy"></p>
+      <p id="deadStats"></p>
+      <button id="againBtn">重來</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="shared.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

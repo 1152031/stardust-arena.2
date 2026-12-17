@@ -1,0 +1,257 @@
+/* 配色只有：底色、面板色、文字、一個強調色 */
+:root {
+  --bg: #15171d;
+  --panel: #1f222b;
+  --line: #333845;
+  --text: #e8e8e8;
+  --dim: #8b91a1;
+  --accent: #ffd36b;
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+button { font-family: inherit; cursor: pointer; }
+
+/* ───── 開始 / 死亡畫面 ───── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 16, 21, 0.8);
+  z-index: 10;
+  padding: 16px;
+}
+.card {
+  width: min(400px, 100%);
+  padding: 28px 24px;
+  text-align: center;
+  background: var(--panel);
+  border-radius: 8px;
+}
+.card h1 { margin: 0 0 12px; font-size: clamp(32px, 8vw, 44px); }
+.card h2 { margin: 0 0 8px; font-size: 26px; }
+.lead { margin: 0 0 18px; line-height: 1.7; color: var(--dim); font-size: 15px; }
+
+#nameInput {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+  text-align: center;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#nameInput:focus { border-color: var(--accent); }
+
+#playBtn, #againBtn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+}
+#playBtn:hover, #againBtn:hover { filter: brightness(1.1); }
+
+.online { margin: 12px 0 0; font-size: 13px; color: var(--dim); }
+.online b { color: var(--text); }
+
+.tips {
+  margin: 16px 0 0;
+  padding: 14px 0 0;
+  list-style: none;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--dim);
+  border-top: 1px solid var(--line);
+}
+#deadBy { font-size: 17px; margin: 0 0 6px; }
+#deadStats { color: var(--dim); margin: 0 0 6px; }
+
+/* ───── HUD ───── */
+#hud > * { position: fixed; z-index: 5; pointer-events: none; }
+
+#stats, #lb {
+  padding: 10px 12px;
+  background: var(--panel);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+#stats {
+  top: 12px; left: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px 16px;
+}
+#stats .k { color: var(--dim); margin-right: 8px; }
+#stats b { font-variant-numeric: tabular-nums; }
+
+#lb { top: 12px; right: 12px; width: 180px; }
+#lb h3 { margin: 0 0 6px; font-size: 13px; color: var(--dim); font-weight: 600; }
+#lb ol { margin: 0; padding-left: 20px; }
+#lb li { padding: 2px 0; }
+#lb li span.n { display: inline-block; max-width: 98px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+#lb li span.m { float: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+#lb li.me { color: var(--accent); font-weight: 700; }
+
+#feed {
+  top: 116px; left: 12px;
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: 13px;
+}
+#feed div {
+  padding: 4px 10px;
+  background: var(--panel);
+  border-radius: 4px;
+  width: fit-content;
+  max-width: 70vw;
+  animation: fadeout 6s forwards;
+}
+@keyframes fadeout {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ───── 聊天室 ─────
+   關著：只顯示最近的訊息，12 秒後淡出（.old 會被隱藏）
+   打開 (Enter)：顯示面板、全部歷史訊息（可捲動）與輸入框 */
+#hud > #chat {
+  left: 12px; bottom: 40px;
+  width: min(360px, 70vw);
+  z-index: 12;                 /* 比死亡畫面高，死了也能聊 */
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: 14px;
+}
+#hud > #chat.open {
+  pointer-events: auto;
+  padding: 10px;
+  background: var(--panel);
+  border-radius: 6px;
+}
+#chatTitle { display: none; font-size: 13px; font-weight: 700; color: var(--dim); }
+#chatTitle span { font-weight: 400; margin-left: 6px; font-size: 12px; }
+#chat.open #chatTitle { display: block; }
+
+#chatlog { display: flex; flex-direction: column; gap: 4px; max-height: 170px; overflow: hidden; }
+#chat.open #chatlog {
+  min-height: 90px;
+  max-height: min(260px, 38vh);
+  overflow-y: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#chatlog .msg {
+  padding: 4px 10px;
+  background: var(--panel);
+  border-radius: 4px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  flex: none;
+}
+#chat.open #chatlog .msg { background: var(--bg); }
+#chatlog .msg:first-child { margin-top: auto; }
+#chat:not(.open) #chatlog .msg.old { display: none; }
+#chatlog b { margin-right: 6px; }
+
+#chatInput {
+  display: none;
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#chat.open #chatInput { display: block; }
+
+#minimap {
+  right: 12px; bottom: 12px;
+  width: 160px; height: 160px;
+  border-radius: 6px;
+}
+
+#banner {
+  top: 22%; left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  font-size: clamp(16px, 2.6vw, 20px);
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--panel);
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  white-space: nowrap;
+}
+#banner.show { opacity: 1; }
+
+#hint {
+  bottom: 12px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+#dashBtn, #splitBtn, #chatBtn {
+  display: none;
+  bottom: 28px;
+  width: 76px; height: 76px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--accent);
+  border: 0;
+  border-radius: 50%;
+  pointer-events: auto !important;
+  touch-action: none;
+}
+#dashBtn { left: 22px; }
+#splitBtn { left: 108px; background: var(--text); }
+#chatBtn { left: 194px; bottom: 40px; width: 52px; height: 52px; font-size: 14px; background: var(--text); }
+
+/* 觸控裝置：顯示衝刺 / 分裂 / 聊天按鈕、隱藏鍵盤提示 */
+@media (hover: none) and (pointer: coarse) {
+  #dashBtn, #splitBtn, #chatBtn { display: block; }
+  #hint { display: none; }
+  #hud > #chat { bottom: 120px; }
+}
+
+@media (max-width: 640px) {
+  #lb { width: 150px; font-size: 12px; padding: 8px 10px; }
+  #lb li span.n { max-width: 70px; }
+  #minimap { width: 110px; height: 110px; right: 10px; bottom: 10px; }
+  #stats { top: 10px; left: 10px; font-size: 12px; padding: 8px 10px; }
+  #feed { top: 104px; left: 10px; }
+  #hint { display: none; }
+}
